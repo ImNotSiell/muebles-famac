@@ -31,9 +31,30 @@
     @media(max-width:800px){.wrap{width:min(100% - 36px,600px)}header{height:70px}.navlinks,.nav-cta{display:none}.menu{display:block}.hero{height:800px;min-height:680px;max-height:90vh}.hero-art{right:-18%;top:24%;width:78vw;height:55%;opacity:.48}.floating-note{display:none}.hero-content{padding-bottom:95px}.hero h1{font-size:clamp(54px,13vw,82px)}.intro{grid-template-columns:1fr;gap:15px;padding:90px 0}.intro-copy{padding-top:0}.section-head{display:block}.section-head p{margin-top:20px}.categories,.gallery,.reviews,.contact,.process{padding:80px 0}.category-grid{grid-template-columns:1fr 1fr}.category{min-height:330px}.category:last-child{grid-column:span 2;min-height:270px}.gallery-grid{grid-template-columns:1fr 1fr;grid-template-rows:230px 180px 180px}.gallery-grid figure:first-child{grid-row:span 2}.gallery-grid figure:nth-child(4){grid-column:span 2}.steps{grid-template-columns:1fr;gap:30px}.review-layout,.contact-grid{grid-template-columns:1fr;gap:45px}.map-card{height:350px}.footer-row{align-items:flex-start;flex-direction:column}.footer-links{flex-wrap:wrap}.statement{padding:90px 0}}
     @media(max-width:480px){.brand img{width:122px}.hero-art{right:-30%;top:31%;width:100vw;height:48%;opacity:.34}.category-grid{grid-template-columns:1fr}.category,.category:last-child{grid-column:auto;min-height:360px}.gallery-grid{grid-template-rows:220px 160px 160px}.hero-actions .btn{width:100%}.info-row{grid-template-columns:85px 1fr}.wa-float{right:12px;bottom:12px}.hero-meta{display:none}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}}
-  </style>
+  
+/* FAMAC — real furniture photography + cursor motion */
+.hero-art{z-index:2;pointer-events:none;overflow:visible}
+.hero-art svg{display:none}
+.hero-art:before,.hero-art:after{content:"";position:absolute;display:block;background-repeat:no-repeat;background-size:cover;background-position:center;filter:drop-shadow(0 24px 24px rgba(0,0,0,.23));animation:famacFloat 8s ease-in-out infinite;will-change:transform;mask-image:radial-gradient(ellipse at center,#000 52%,rgba(0,0,0,.92) 62%,transparent 78%)}
+.hero-art:before{width:clamp(260px,38vw,500px);height:clamp(190px,28vw,360px);right:0;bottom:2%;background-image:url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=1100&q=90')}
+.hero-art:after{width:clamp(145px,19vw,250px);height:clamp(165px,22vw,290px);right:40%;top:7%;background-image:url('https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=700&q=90');animation-delay:-3s}
+.famac-floaters{position:fixed;inset:0;z-index:3;pointer-events:none;overflow:hidden}
+.famac-floaters .famac-item{position:absolute;background-size:cover;background-position:center;filter:drop-shadow(0 14px 20px rgba(0,0,0,.18));opacity:.20;mask-image:radial-gradient(ellipse at center,#000 48%,transparent 77%);will-change:transform;animation:famacFloat 9s ease-in-out infinite}
+.famac-item.i1{width:155px;height:135px;left:-28px;top:20%;background-image:url('https://images.unsplash.com/photo-1507473885765-e6ed057f782c?auto=format&fit=crop&w=420&q=85')}
+.famac-item.i2{width:160px;height:165px;right:-25px;top:43%;background-image:url('https://images.unsplash.com/photo-1538688423619-a81d3f23454b?auto=format&fit=crop&w=420&q=85');animation-delay:-3s}
+.famac-item.i3{width:175px;height:135px;left:5%;bottom:7%;background-image:url('https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?auto=format&fit=crop&w=420&q=85');animation-delay:-5s}
+.famac-item.i4{width:165px;height:145px;right:4%;bottom:5%;background-image:url('https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=420&q=85');animation-delay:-2s}
+@keyframes famacFloat{0%,100%{translate:0 0}50%{translate:0 -16px}}
+@media(max-width:800px){.hero-art:before{width:75vw;height:52vw;right:-9%;bottom:6%;opacity:.78}.hero-art:after{width:34vw;height:39vw;right:48%;top:26%;opacity:.72}.famac-item{opacity:.07!important;width:90px!important;height:90px!important}}
+@media(prefers-reduced-motion:reduce){.hero-art:before,.hero-art:after,.famac-item{animation:none}}
+
+</style>
 </head>
 <body>
+<div class="famac-floaters" aria-hidden="true">
+ <span class="famac-item i1"></span><span class="famac-item i2"></span>
+ <span class="famac-item i3"></span><span class="famac-item i4"></span>
+</div>
 <header>
   <div class="wrap nav">
     <a class="brand" href="#inicio" aria-label="Muebles Famac, inicio"><img src="logo-famac.png" alt="Logo de Muebles Famac"></a>
@@ -191,6 +212,22 @@
     window.addEventListener('pointermove',move,{passive:true});
     window.addEventListener('pointerleave',()=>{targetX=0;targetY=0;if(!raf)raf=requestAnimationFrame(tick);});
   }
+
+  const famacObjects=[...document.querySelectorAll('.famac-item')];
+  const famacHero=document.querySelector('.hero-art');
+  if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    let tx=0,ty=0,cx=0,cy=0,raf=0;
+    addEventListener('pointermove',e=>{tx=(e.clientX/innerWidth-.5)*2;ty=(e.clientY/innerHeight-.5)*2;if(!raf)raf=requestAnimationFrame(famacParallax)},{passive:true});
+    addEventListener('pointerleave',()=>{tx=0;ty=0;if(!raf)raf=requestAnimationFrame(famacParallax)});
+    function famacParallax(){
+      cx+=(tx-cx)*.075;cy+=(ty-cy)*.075;
+      famacObjects.forEach((el,i)=>{const d=(i+1)*5;el.style.marginLeft=(cx*d)+'px';el.style.marginTop=(cy*d*.75)+'px';el.style.rotate=(cx*(i%2?1:-1)*2)+'deg';});
+      if(famacHero){famacHero.style.setProperty('--mx',(cx*13)+'px');famacHero.style.setProperty('--my',(cy*10)+'px');}
+      if(Math.abs(tx-cx)+Math.abs(ty-cy)>.002)raf=requestAnimationFrame(famacParallax);else raf=0;
+    }
+  }
+  if(famacHero){famacHero.style.setProperty('--mx','0px');famacHero.style.setProperty('--my','0px');}
+
 </script>
 </body>
 </html>
